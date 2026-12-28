@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>换标签</title>
+<style>
+:root{--ink:#1c1f1d;--sub:#5d655f;--line:#d9ddd8;--bg:#f5f6f3;--go:#1f6b45;--bad:#b3261e;--warn:#8a5a00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 80px}h1{font-size:30px;line-height:1.3;margin:0 0 6px}h2{font-size:20px;margin:0 0 12px}p{margin:0 0 10px}.sub{color:var(--sub)}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;margin-top:18px}
+button{font:inherit;border:1px solid var(--go);background:var(--go);color:#fff;border-radius:8px;padding:10px 18px;cursor:pointer}button.ghost{background:#fff;color:var(--go)}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8fc7a8;outline-offset:1px}
+.drop{border:2px dashed #aeb8b0;border-radius:10px;padding:28px;text-align:center}.drop.on{background:#eef6f0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.thumbs img{height:84px;border-radius:6px;border:1px solid var(--line);margin:12px 8px 0 0}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.form label,.lead label{display:block;font-size:14px;color:var(--sub)}.wide{grid-column:1/-1}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);padding:8px 10px;border:1px solid #bfc6c0;border-radius:6px;background:#fff}textarea{min-height:62px;resize:vertical}
+table.nut{border-collapse:collapse;width:100%}table.nut td,table.nut th{padding:4px 8px 4px 0;text-align:left;font-weight:400;font-size:14px}table.nut input{padding:5px 8px}
+.out{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:start}.count{font-size:22px;font-weight:600;margin-bottom:8px}.count b{color:var(--bad)}.count i{font-style:normal;color:var(--warn)}
+.issue{border-top:1px solid var(--line);padding:12px 0}.issue h3{font-size:16px;margin:0}.issue.must h3::before{content:"必须改　";color:var(--bad)}.issue.check h3::before{content:"要确认　";color:var(--warn)}.issue p{margin:2px 0 0;font-size:15px}.issue .c{font-size:13px;color:var(--sub)}
+.sheet{overflow-x:auto;max-width:100%}
+#label{width:100mm;background:#fff;color:#000;border:.3mm solid #000;padding:3mm;font-family:"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.35;font-size:var(--fs)}
+#label{position:relative;overflow:hidden}#label.draft::after{content:"草稿 不能付印";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13mm;font-weight:700;color:rgba(179,38,30,.2);transform:rotate(-24deg);pointer-events:none}#label .t{font-size:5.4mm;font-weight:700;line-height:1.2}#label .top{display:flex;justify-content:space-between;align-items:flex-end;gap:3mm;margin-bottom:1.5mm}#label p{margin:0 0 .8mm}#label b{font-weight:800}
+#label table{border-collapse:collapse;width:100%;font-size:var(--ft);margin-top:1mm}#label td,#label th{border:.2mm solid #000;padding:.4mm 1mm;text-align:left;font-weight:400}#label caption{border:.2mm solid #000;border-bottom:0;font-weight:700;text-align:center}
+#label .date{border:.4mm solid #000;background:#fff;padding:1.5mm;margin:1.5mm 0;font-size:var(--fd);font-weight:600;line-height:1.35}.todo{background:#ffe27a;padding:0 .8mm}
+.note{font-size:14px;color:var(--sub);margin-top:10px;max-width:100mm}.msg{margin-top:10px;color:var(--bad)}.msg.ok{color:var(--go)}.lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}
+[hidden]{display:none!important}@media(max-width:860px){.out{grid-template-columns:minmax(0,1fr)}h1{font-size:25px}}
+@media print{body *{visibility:hidden}#label,#label *{visibility:visible}#label{position:fixed;left:5mm;top:5mm}}
+</style></head><body><main>
+<h1>旧标签拍张照，换成新国标标签</h1>
+<p class="sub">2027 年 3 月 16 日起，预包装食品要按新国标标注。这里告诉你哪里要改，并排好一张新的。</p>
+<section><h2>1. 拍标签</h2>
+<div class="drop" id="drop"><p>把正面、背面照片拖到这里，最多 4 张</p><div class="row" style="justify-content:center"><button id="pick">选照片</button><button class="ghost" id="sample">看样例</button><button class="ghost" id="manual">手动填写</button></div><input id="file" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden></div>
+<div class="thumbs" id="thumbs"></div><div id="readRow" hidden style="margin-top:12px"><label class="row" style="gap:8px;margin-bottom:10px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="okImg" style="margin-top:6px"><span>我有权使用这些照片，同意把照片发给 OpenCSG 平台的 AI 模型识别。我们不保存照片。配方等商业秘密请先遮住。</span></label><button id="read" disabled>开始识别</button></div><p class="msg" id="msg1" role="status"></p></section>
+<section id="s2" hidden><h2>2. 核对内容</h2><p class="sub" id="src"></p><div class="form" id="form"></div><div class="row" style="margin-top:16px"><button id="go">检查并生成新标签</button></div></section>
+<section id="s3" hidden><h2>3. 结果</h2><div class="out"><div><div class="count" id="count"></div><div id="issues"></div></div><div><div class="sheet"><div id="label"></div></div><p class="note" id="lnote"></p><label class="row" id="okBox" style="gap:8px;margin:12px 0;max-width:100mm;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="okLabel" style="margin-top:6px"><span id="okText">我是厂家或受厂家委托，已逐项核对标签内容，用不用由厂家决定。</span></label><button class="ghost" id="print">打印草稿</button><p class="msg" id="msg3" role="status"></p></div></div></section>
+<section id="s4" hidden><h2>要能直接付印的文件？</h2><p>我们按你确认过的内容排好版，把文件给你，<b>内测价 29 元一张</b>。收的是排版费，不含合规审核；要专业人员审核，可以另找有经验的机构。现在不收钱，留个联系方式，我们先联系你确认。</p>
+<div class="lead"><label>微信号或手机号<input type="text" id="contact" maxlength="80"></label><label>一共有几张标签要换<input type="text" id="cnt" maxlength="20"></label><label>你觉得一张多少钱合适<input type="text" id="price" maxlength="20" placeholder="29 元"></label></div><label class="row" style="gap:8px;margin-bottom:10px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="okLead" style="margin-top:6px"><span>同意用我的联系方式联系我换标签的事。不作别的用途，想删随时告诉我们。</span></label><button id="lead" disabled>留下联系方式</button><p class="msg" id="msg4" role="status"></p></section>
+<p class="sub" style="font-size:14px;margin-top:18px">检查依据是 GB 7718-2025、GB 28050-2025 和《食品标识监督管理办法》。这里给的是修改建议，不是检测报告，也不保证通过检查。标签由食品生产经营者负责，付印前请让厂里负责人核对。保健食品、婴幼儿配方食品和特医食品不适用。</p>
+<p class="sub" id="onlineNote" style="font-size:14px" hidden>线上演示版不收照片，也不收联系方式。点“看样例”能看到完整结果。</p></main><script src="规则.js"></script><script src="样例/样例.js"></script><script>
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F=[['name','食品名称'],['netContent','净含量'],['area','包装最大一面的面积（平方厘米）'],['claims','宣传语，一行一条','area'],['ingredients','配料','area'],['allergenNotice','致敏物质提示'],['shelfLife','保质期'],['mfgDate','生产日期（写原文，如“见封口处”）'],['expDate','保质期到期日（没有就空着）'],['storage','贮存条件'],['license','食品生产许可证编号'],['standard','产品标准代号'],['producerName','生产者名称'],['producerAddress','生产地址'],['producerContact','联系方式'],['nutritionBasis','营养表按什么算'],['hint','营养表下面的提示语']];
+const FI=[['origin','原产国（地区）'],['importer','进口商名称、地址、电话'],['overseasReg','境外生产企业注册编号']],B=[['imported','进口食品'],['liquid','液体'],['allergenEmphasis','配料表里已把致敏物质加粗或加下划线'],['nutritionExempt','免标营养标签（如茶叶、包装水、酒、生鲜）'],['dateExempt','免标保质期（如食醋、食盐、味精、10 度以上的酒）']];
+let imgs=[];
+function show(d,src){$('src').textContent=src;const n=d.nutrition||{};
+$('form').innerHTML=F.map(([k,l,a])=>`<label class="${a?'wide':''}">${l}${a?`<textarea data-k="${k}">${esc(k==='claims'?(d.claims||[]).join('\n'):d[k])}</textarea>`:`<input type="text" data-k="${k}" value="${esc(d[k])}">`}</label>`).join('')
++`<div class="wide"><table class="nut"><tr><th>营养成分</th><th>含量</th><th>NRV%</th></tr>${Rules.NUTS.map(([k,l,u])=>`<tr><td>${l}（${u}）</td><td><input type="text" inputmode="decimal" aria-label="${l}含量" data-n="${k}" value="${esc(n[k]?.v)}"></td><td><input type="text" inputmode="decimal" aria-label="${l} NRV%" data-p="${k}" value="${esc(n[k]?.nrv)}"></td></tr>`).join('')}</table></div>`
++`<div class="wide row">${B.map(([k,l])=>`<label class="row" style="gap:6px"><input type="checkbox" data-b="${k}" ${d[k]===true?'checked':''}>${l}</label>`).join('')}</div>`
++FI.map(([k,l])=>`<label data-imp>${l}<input type="text" data-k="${k}" value="${esc(d[k])}"></label>`).join('');
+const c=document.querySelector('[data-b=imported]'),t=()=>document.querySelectorAll('[data-imp]').forEach(e=>e.hidden=!c.checked);c.onchange=t;t();$('s2').hidden=false;$('s3').hidden=$('s4').hidden=true;$('s2').scrollIntoView({behavior:'smooth'})}
+function collect(){const d={nutrition:{}};document.querySelectorAll('[data-k]').forEach(e=>d[e.dataset.k]=e.value.trim());d.claims=d.claims.split('\n').map(x=>x.trim()).filter(Boolean);document.querySelectorAll('[data-b]').forEach(e=>d[e.dataset.b]=e.checked);
+document.querySelectorAll('[data-n]').forEach(e=>{const k=e.dataset.n,p=document.querySelector(`[data-p=${k}]`).value.trim();if(e.value.trim()!=='')d.nutrition[k]={v:e.value.trim(),nrv:p===''?null:p}});return d}
+const v=x=>x.todo?`<span class="todo">待补：${esc(x.todo)}</span>`:esc(x.t);
+function boldIng(t,b){const u=[...new Set(b)].sort((a,c)=>c.length-a.length);if(!u.length)return esc(t);const re=new RegExp('('+u.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');return t.split(re).map((x,i)=>i%2?`<b>${esc(x)}</b>`:esc(x)).join('')}
+function render(){const d=collect(),r=Rules.check(d),b=Rules.build(d),m=r.filter(x=>x.level==='must').length;
+const sp=r.some(x=>x.id==='specialFood');document.querySelector('.sheet').parentElement.hidden=sp;$('count').innerHTML=r.length?`<b>${m} 处必须改</b>，<i>${r.length-m} 处要确认</i>`:'没查出问题';
+$('issues').innerHTML=r.map(x=>`<div class="issue ${x.level}"><h3>${esc(x.title)}</h3><p>现在：${esc(x.now)}</p><p>改成：${esc(x.fix)}</p><p class="c">${esc(x.clause)}</p></div>`).join('');
+const q=r.some(x=>x.id==='quant');if(q)b.todo.push('名称里那种配料的含量');
+const L=$('label');L.style.setProperty('--fs',(b.h.text/.7).toFixed(2)+'mm');L.style.setProperty('--ft',(b.h.table/.7).toFixed(2)+'mm');L.style.setProperty('--fd',(b.h.date/.7).toFixed(2)+'mm');
+const line=(l,x)=>x?`<p>${l}：${v(x)}</p>`:'';
+L.innerHTML=`<div class="top"><div class="t">${v(b.name)}</div><div>净含量：${v(b.net)}</div></div><p>配料：${b.ingredients.t?boldIng(b.ingredients.t,b.ingredients.bold):v(b.ingredients)}</p>${b.allergen?`<p><b>致敏物质提示：${esc(b.allergen)}</b></p>`:''}${line('保质期',b.shelf)}${line('贮存条件',b.storage)}${line('产品标准代号',b.standard)}${line('食品生产许可证编号',b.license)}${line('原产国（地区）',b.origin)}${line('境外生产企业注册编号',b.overseasReg)}${line('进口商',b.importer)}${line('生产者',b.producerName)}${line('地址',b.producerAddress)}${line('联系方式',b.producerContact)}
+<div class="date">生产日期：<br>保质期到期日：</div>${b.rows.length?`<table><caption>营养成分表</caption><tr><th>项目</th><th>${esc(b.basis)}</th><th>NRV%</th></tr>${b.rows.map(x=>`<tr><td>${x.must?`<b>${esc(x.name)}</b>`:esc(x.name)}</td><td>${x.todo?`<span class="todo">${x.todo}</span>`:esc(x.v)}</td><td>${esc(x.nrv||'')}</td></tr>`).join('')}</table><p style="margin-top:.8mm">${b.hint}</p>`:''}`;
+ready=!b.todo.length&&!m;$('okLabel').checked=false;$('okLabel').disabled=!ready;$('okBox').style.opacity=ready?1:.5;$('msg3').textContent='';draft(true);
+$('lnote').textContent=(b.todo.length?`还不能付印，要先补：${b.todo.join('、')}。`:m?'还有必须改的地方，改完再确认。':'内容齐了，请核对后勾选确认。')+`正文字高至少 ${b.h.text} 毫米，日期至少 ${b.h.date} 毫米。日期框留给喷码，按年、月、日写。旧标签上的宣传语没有放进来。`;
+$('s3').hidden=false;$('s4').hidden=sp;$('s3').scrollIntoView({behavior:'smooth'})}
+async function add(files){for(const f of files){if(imgs.length>=4)break;if(!/^image\/(jpeg|png|webp)$/.test(f.type)){$('msg1').textContent='只支持 JPG、PNG、WebP 照片';continue}
+try{const bm=await createImageBitmap(f),k=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);imgs.push(c.toDataURL('image/jpeg',.88));$('msg1').textContent=''}catch{$('msg1').textContent='这张照片打不开，换一张'}}
+$('thumbs').innerHTML=imgs.map((u,i)=>`<img alt="第 ${i+1} 张标签照片" src="${u}">`).join('');$('readRow').hidden=!imgs.length}
+$('pick').onclick=()=>{imgs=[];$('file').value='';$('file').click()};$('file').onchange=e=>add(e.target.files);
+const dz=$('drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');add(e.dataTransfer.files)};
+$('sample').onclick=()=>show(SAMPLE_OLD,'这是虚构的样例，没有调用模型。');$('manual').onclick=()=>show({},'照着标签填，没有的空着。');$('go').onclick=render;if(location.search==='?sample')addEventListener('load',()=>{$('sample').click();render()});let ready=false;const draft=x=>{$('label').classList.toggle('draft',x);$('print').textContent=x?'打印草稿':'打印或存成 PDF'};
+$('okLabel').onchange=async e=>{const m=$('msg3');m.textContent='';if(!e.target.checked||!ready){draft(true);return}
+try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('label').innerText)))].map(x=>x.toString(16).padStart(2,'0')).join('');await post('/api/confirm',{hash:h,rules:Rules.VERSION,text:$('okText').textContent,consent:true});draft(false)}catch(err){e.target.checked=false;draft(true);m.textContent=err.message}};
+$('print').onclick=()=>window.print();
+/* 放在 GitHub Pages 上时没有后台：不收照片和联系方式，标签一直是草稿 */
+if(location.hostname.endsWith('.github.io')||location.search.includes('online')){$('pick').hidden=true;$('okBox').hidden=true;$('onlineNote').hidden=false;$('s4').remove();$('drop').querySelector('p').textContent='先看一张虚构的样例，或者照着手上的标签填';document.querySelector('h2').textContent='1. 选一种方式开始'}
+$('okImg').onchange=e=>$('read').disabled=!e.target.checked;$('okLead').onchange=e=>$('lead').disabled=!e.target.checked;
+async function post(u,d){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'出错了，再试一次');return j}
+$('read').onclick=async()=>{const b=$('read');b.disabled=true;b.textContent='识别中，约需半分钟';$('msg1').textContent='';try{const j=await post('/api/read',{images:imgs,consent:$('okImg').checked});show(j.label,`以下内容由 AI 识别（${j.meta.model}），用时 ${j.meta.seconds} 秒。模型可能看错，请逐项核对，数字尤其要看。`)}catch(e){$('msg1').textContent=e.message==='Failed to fetch'?'连不上服务，检查后再试':e.message}finally{b.disabled=!$('okImg').checked;b.textContent='开始识别'}};
+$('lead').onclick=async()=>{const m=$('msg4');m.className='msg';try{await post('/api/lead',{contact:$('contact').value,count:$('cnt').value,price:$('price').value,consent:$('okLead').checked});m.className='msg ok';m.textContent='收到了，我们会联系你。';$('lead').disabled=true}catch(e){m.textContent=e.message}};
+</script></body></html>
